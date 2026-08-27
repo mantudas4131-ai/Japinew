@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="as">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#D97706">
+<title>জাপি Real App - Full</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}body{background:#FFF7ED;padding-bottom:85px}
+.hd{position:sticky;top:0;z-index:20;background:#fff;display:flex;gap:6px;align-items:center;padding:10px;border-bottom:3px solid #D97706}
+.card{background:#fff;margin:10px;border-radius:14px;border:1px solid #FFE4B5;padding:12px}
+.btn{width:100%;padding:12px;background:#D97706;color:#fff;border:none;border-radius:10px;font-weight:800;margin-top:6px}
+.btnU{width:100%;padding:14px;background:#6739B7;color:#fff;border:none;border-radius:10px;font-weight:800}
+.in{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin:5px 0}
+.btm{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0;border-top:2px solid #FFE4B5;z-index:20}
+.btm div{text-align:center;font-size:12px;font-weight:800;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;padding:14px;overflow:auto}
+.hide{display:none!important}
+.row{display:flex;gap:5px;margin-top:8px}.row div{flex:1;text-align:center;background:#FFFBEB;padding:9px;border-radius:8px;font-weight:700;cursor:pointer;font-size:12px}
+#installBtn{display:none;position:fixed;bottom:85px;left:10px;right:10px;background:#111;color:#fff;padding:13px;text-align:center;border-radius:12px;font-weight:900;z-index:30;border:2px solid #D97706}
+.quizOpt{padding:11px;border:2px solid #eee;border-radius:10px;margin:7px 0;cursor:pointer}.quizOpt.ok{background:#DCFCE7;border-color:#16A34A}.quizOpt.no{background:#FEE2E2;border-color:#DC2626}
+</style>
+</head>
+<body>
+<div id="installBtn">📲 Real App Install কৰক</div>
+<div class="hd"><b style="color:#D97706">🎭 জাপি</b><input id="searchBox" style="flex:1;padding:10px;border-radius:20px;border:2px solid #FED7AA" placeholder="admin123"><div id="dotBtn" style="font-size:28px">⋮</div></div>
+<div id="dotMenu" class="card hide" style="position:fixed;top:58px;right:10px;z-index:25;width:210px">
+<div style="padding:11px;border-bottom:1px solid #eee" onclick="go('rashi')">🔮 ৰাশিফল</div>
+<div style="padding:11px;border-bottom:1px solid #eee" onclick="go('quiz')">❓ কুইজ গেম</div>
+<div style="padding:11px;border-bottom:1px solid #eee" onclick="go('grammar')">📖 ব্যাকৰণ</div>
+<div style="padding:11px;border-bottom:1px solid #eee" onclick="go('dict')">📘 অভিধান</div>
+<div style="padding:11px;border-bottom:1px solid #eee" onclick="go('refer')">🎁 ৰেফাৰেল</div>
+<div style="padding:11px" onclick="go('about')">ℹ️ বিষয়ে</div>
+</div>
+
+<div style="max-width:600px;margin:auto">
+<div id="homeBox"><div id="feed"></div></div>
+<div id="writeBox" class="card hide"><h3>✍️ লেখা</h3><input id="wT" class="in" placeholder="শিৰোনাম"><textarea id="wD" class="in" style="height:110px" placeholder="লেখা"></textarea><input id="wI" type="file" accept="image/*" class="in"><button class="btn" onclick="addPost()">প্ৰকাশ</button><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="ebookBox" class="card hide"><h3>📚 ই-বুক বেলেগ দাম</h3><input id="eT" class="in" placeholder="নাম"><input id="eP" type="number" class="in" placeholder="দাম ₹ 49/99/199"><textarea id="eD" class="in" placeholder="বিৱৰণ"></textarea><input id="eL" class="in" placeholder="PDF Link"><input id="eI" type="file" accept="image/*" class="in"><button class="btnU" onclick="addEbook()">পোষ্ট</button><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="profBox" class="card hide" style="text-align:center"><h3>👤 প্ৰফাইল</h3><p id="profInfo" style="margin:8px 0"></p><button class="btnU" onclick="openPay('member','399','Membership','')">₹399 - সদস্যতা Pay</button><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="rashiBox" class="card hide"><h3>🔮 ৰাশিফল</h3><div id="rashiData" style="margin:8px 0"></div><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="quizBox" class="card hide" style="padding:0"><div style="background:linear-gradient(135deg,#6739B7,#D97706);color:#fff;padding:14px;text-align:center"><h3>🏆 কুইজ</h3><div style="display:flex;gap:6px;margin-top:8px"><div style="flex:1;background:rgba(255,255,255,.3);height:7px;border-radius:10px"><div id="qProg" style="height:100%;background:#fff;width:0%"></div></div><span id="qStep">1/5</span></div></div><div id="qQues" style="padding:12px"></div><div style="padding:0 12px 12px"><button id="qNext" class="btn hide" onclick="nextQ()">পৰৱৰ্তী</button><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div><div id="qRes" class="hide" style="padding:14px;text-align:center"></div></div>
+<div id="grammarBox" class="card hide"><h3>📖 ব্যাকৰণ</h3><p>অসমীয়া ব্যাকৰণ - সন্ধি, সমাস, কাৰক</p><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="dictBox" class="card hide"><h3>📘 অভিধান</h3><input id="dictIn" class="in" placeholder="শব্দ"><button class="btn" onclick="searchDict()">চাওক</button><div id="dictOut" style="background:#FFFBEB;padding:10px;border-radius:8px;margin-top:8px">জাপি = বাঁহৰ টুপী</div><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="referBox" class="card hide" style="text-align:center"><h3>🎁 ৰেফাৰেল</h3><div id="refLink" style="background:#FFFBEB;padding:10px;border-radius:8px;word-break:break-all;margin:8px 0"></div><p id="refCount"></p><button class="btnU" onclick="shareRefer()">শ্বেয়াৰ</button><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="aboutBox" class="card hide"><h3>জাপি Real App</h3><p style="margin-top:8px">UPI: mantudas4131-7@okhdfcbank<br>PayU নাই</p><button class="btn" style="background:#111" onclick="go('home')">হোম</button></div>
+<div id="adminBox" class="card hide" style="background:#111;color:#fff"><h3 style="color:gold">ADMIN</h3><div id="pendM" style="background:#222;padding:8px;margin:6px 0;border-radius:8px"></div><div id="pendE" style="background:#222;padding:8px;margin:6px 0;border-radius:8px"></div><div id="allPosts" style="background:#222;padding:8px;max-height:180px;overflow:auto"></div><button class="btn" style="background:red" onclick="go('home')">Close</button></div>
+</div>
+
+<div id="payModal" class="modal"><div class="card" style="max-width:380px;margin:20px auto;text-align:center"><h3 id="payTitle"></h3><p id="payAmount" style="font-size:20px;font-weight:900;color:#D97706"></p><div style="background:#F0FDF4;border:2px dashed #16A34A;padding:7px;border-radius:8px;font-size:11px">Direct UPI: mantudas4131-7@okhdfcbank</div><button class="btnU" onclick="doPay()" style="margin-top:8px">📲 Pay - UPI App খুলিব</button><p id="payMsg" style="color:green;font-weight:800;font-size:12px;margin-top:6px"></p><input id="utr" class="in" placeholder="UTR লিখক"><button class="btn" onclick="submitUTR()">✅ জমা</button><button class="btn" style="background:#111" onclick="closePay()">বন্ধ</button></div></div>
+
+<div class="btm">
+<div onclick="go('home')">🏠<br>হোম</div>
+<div onclick="go('write')">✍️<br>লিখক</div>
+<div onclick="go('ebook')">📚<br>ই-বুক</div>
+<div onclick="go('prof')">👤<br>প্ৰফাইল</div>
+</div>
+
+<script>
+var manifest={"name":"জাপি Real App","short_name":"জাপি","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#D97706","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/3306/3306570.png","sizes":"192x192","type":"image/png"}]};var mBlob=new Blob([JSON.stringify(manifest)],{type:'application/json'});var mUrl=URL.createObjectURL(mBlob);var l=document.createElement('link');l.rel='manifest';l.href=mUrl;document.head.appendChild(l);
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn').style.display='block';});document.getElementById('installBtn').addEventListener('click',async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;document.getElementById('installBtn').style.display='none';}});
+if('serviceWorker' in navigator){navigator.serviceWorker.register(URL.createObjectURL(new Blob([`self.addEventListener('install',e=>self.skipWaiting())`],{type:'text/javascript'})));}
+
+var UPI="mantudas4131-7@okhdfcbank";var CUR=null;
+var POSTS=JSON.parse(localStorage.getItem('jaapi_posts')||'[]');
+if(POSTS.length==0){
+ POSTS=[{t:"বৰষাৰ কবিতা",d:"বৰষা আহিলে সেউজীয়া",p:"",lk:"",img:"https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600",l:5,cm:[]},{t:"অসমৰ ইতিহাস ₹49",d:"ইতিহাস ই-বুক",p:"49",lk:"https://drive.google.com/file/d/1",img:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600",l:10,cm:[]},{t:"কবিতা ₹99",d:"১০০ কবিতা",p:"99",lk:"https://drive.google.com/file/d/2",img:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600",l:8,cm:[]}];
+ localStorage.setItem('jaapi_posts',JSON.stringify(POSTS));
+}
+function save(){localStorage.setItem('jaapi_posts',JSON.stringify(POSTS));}
+function draw(){
+ var bought=JSON.parse(localStorage.getItem('jaapi_bought')||'[]');var liked=JSON.parse(localStorage.getItem('jaapi_liked')||'[]');var html="";
+ for(var i=0;i<POSTS.length;i++){var p=POSTS[i];var isB=bought.indexOf(p.t)!=-1;var isL=liked.indexOf(i)!=-1;
+  html+="<div class='card'><b>"+p.t+"</b> <span style='background:#FEF3C7;padding:2px 6px;border-radius:8px;font-size:11px'>"+(p.p?"₹"+p.p:"Free")+"</span>";
+  if(p.img) html+="<img src='"+p.img+"' style='width:100%;height:180px;object-fit:cover;border-radius:10px;margin:6px 0'>";
+  html+="<p>"+p.d+"</p>";
+  if(p.p){if(isB) html+="<a href='"+p.lk+"' target='_blank' style='display:block;background:green;color:#fff;text-align:center;padding:10px;border-radius:8px;text-decoration:none;margin:6px 0'>⬇️ PDF পঢ়ক</a>";else html+="<button class='btnU' onclick='openPay(\"ebook\",\""+p.p+"\",\""+p.t.replace(/"/g,'')+"\",\""+p.lk+"\")'>📲 Pay ₹"+p.p+" কিনক</button>";}
+  html+="<div class='row'><div onclick='like("+i+")'>"+(isL?"❤️":"🤍")+" "+p.l+" লাইক</div><div onclick='toggleC("+i+")'>💬 "+p.cm.length+" কমেন্ট</div><div onclick='sharePost(\""+p.t.replace(/"/g,'')+"\")'>↗️ শ্বেয়াৰ</div></div>";
+  html+="<div id='cbox"+i+"' class='hide' style='margin-top:8px'><input id='cinput"+i+"' class='in' placeholder='কমেন্ট'><button class='btn' onclick='addComment("+i+")'>কমেন্ট</button><div>"+p.cm.map(c=>"<div style='background:#f5f5f5;padding:5px;border-radius:6px;margin:3px 0'>"+c+"</div>").join("")+"</div></div></div>";
+ }
+ document.getElementById('feed').innerHTML=html;
+}draw();
+function like(i){var liked=JSON.parse(localStorage.getItem('jaapi_liked')||'[]');if(liked.indexOf(i)!=-1) return;liked.push(i);localStorage.setItem('jaapi_liked',JSON.stringify(liked));POSTS[i].l++;save();draw();}
+function toggleC(i){document.getElementById('cbox'+i).classList.toggle('hide');}
+function addComment(i){var t=document.getElementById('cinput'+i).value.trim();if(!t) return;POSTS[i].cm.push(t);save();draw();document.getElementById('cbox'+i).classList.remove('hide');}
+function sharePost(t){window.open("https://wa.me/?text="+encodeURIComponent(t+" "+location.href),"_blank");}
+function addPost(){var t=document.getElementById('wT').value.trim();var d=document.getElementById('wD').value.trim();if(!t||!d){alert("লিখক");return;}var f=document.getElementById('wI').files[0];var go=function(im){POSTS.unshift({t:t,d:d,p:"",lk:"",img:im,l:0,cm:[]});save();draw();go('home');};if(f){var r=new FileReader();r.onload=e=>go(e.target.result);r.readAsDataURL(f);}else go("");}
+function addEbook(){var t=document.getElementById('eT').value.trim();var p=document.getElementById('eP').value.trim();var l=document.getElementById('eL').value.trim();if(!t||!p||!l){alert("নাম,দাম,লিংক লাগিব");return;}var f=document.getElementById('eI').files[0];if(!f){alert("Cover");return;}var r=new FileReader();r.onload=e=>{POSTS.unshift({t:t,d:"₹"+p+" - "+document.getElementById('eD').value,p:p,lk:l,img:e.target.result,l:0,cm:[]});save();draw();go('home');};r.readAsDataURL(f);}
+function openPay(type,price,title,link){CUR={type:type,price:price,title:title,link:link};document.getElementById('payTitle').innerText=title;document.getElementById('payAmount').innerText="₹"+price;document.getElementById('payModal').style.display='block';}
+function doPay(){var link="upi://pay?pa="+UPI+"&pn=Jaapi&am="+CUR.price+"&cu=INR&tn="+encodeURIComponent(CUR.title);document.getElementById('payMsg').innerText="UPI খুলিছে ₹"+CUR.price+"...";try{Telegram.WebApp.openLink(link);}catch(e){}window.location.href=link;}
+function submitUTR(){var u=document.getElementById('utr').value.trim();if(u.length<4){alert("UTR");return;}if(CUR.type=="ebook"){var a=JSON.parse(localStorage.getItem('pebook')||'[]');a.push({title:CUR.title,price:CUR.price,link:CUR.link,utr:u});localStorage.setItem('pebook',JSON.stringify(a));}else{var a=JSON.parse(localStorage.getItem('pmem')||'[]');a.push({utr:u});localStorage.setItem('pmem',JSON.stringify(a));}document.getElementById('payMsg').innerText="✅ জমা হ'ল";setTimeout(closePay,1500);}
+function closePay(){document.getElementById('payModal').style.display='none';document.getElementById('utr').value="";document.getElementById('payMsg').innerText="";}
+function go(t){
+ ['homeBox','writeBox','ebookBox','profBox','rashiBox','quizBox','grammarBox','dictBox','referBox','aboutBox','adminBox'].forEach(id=>document.getElementById(id).classList.add('hide'));
+ document.getElementById('dotMenu').classList.add('hide');
+ if(t=='home') document.getElementById('homeBox').classList.remove('hide');
+ if(t=='write') document.getElementById('writeBox').classList.remove('hide');
+ if(t=='ebook') document.getElementById('ebookBox').classList.remove('hide');
+ if(t=='prof'){document.getElementById('profBox').classList.remove('hide');document.getElementById('profInfo').innerText="User: Jaapi User | UPI: "+UPI;}
+ if(t=='rashi'){document.getElementById('rashiBox').classList.remove('hide');document.getElementById('rashiData').innerHTML="মেষ: শুভ<br>বৃষ: লাভ<br>মিথুন: যত্ন";}
+ if(t=='quiz'){document.getElementById('quizBox').classList.remove('hide');loadQ();}
+ if(t=='grammar') document.getElementById('grammarBox').classList.remove('hide');
+ if(t=='dict') document.getElementById('dictBox').classList.remove('hide');
+ if(t=='refer'){document.getElementById('referBox').classList.remove('hide');var link=location.href.split('?')[0]+"?ref=123";document.getElementById('refLink').innerText=link;document.getElementById('refCount').innerText="ৰেফাৰ: "+(localStorage.getItem('refCount')||0);}
+ if(t=='about') document.getElementById('aboutBox').classList.remove('hide');
+}
+function shareRefer(){var link=location.href.split('?')[0]+"?ref=123";window.open("https://wa.me/?text="+encodeURIComponent("জাপি Real App: "+link),"_blank");localStorage.setItem('refCount',parseInt(localStorage.getItem('refCount')||0)+1);}
+function searchDict(){var w=document.getElementById('dictIn').value.trim();document.getElementById('dictOut').innerText=w+": "+(w?"বাঁহৰ টুপী":"লিখক");}
+var qData=[{q:"জাতীয় প্ৰতীক?",o:["জাপি","গামোচা","দেউকা"],a:0},{q:"লাচিত কোন?",o:["কবি","সেনাপতি","ৰজা"],a:1},{q:"বিহু কেইটা?",o:["২","৩","৪"],a:1},{q:"জাপি কিহেৰে?",o:["বাঁহ","লোহা","কাপোৰ"],a:0},{q:"প্ৰথম উপন্যাস?",o:["ভানুমতী","মিৰি","বুৰঞ্জী"],a:0}];var qi=0,sc=0,ans=false;
+function loadQ(){qi=0;sc=0;document.getElementById('qRes').classList.add('hide');document.getElementById('qQues').classList.remove('hide');showQ();}
+function showQ(){ans=false;var q=qData[qi];document.getElementById('qStep').innerText=(qi+1)+"/"+qData.length;document.getElementById('qProg').style.width=(qi/qData.length*100)+"%";var h="<b>"+(qi+1)+". "+q.q+"</b>";for(var j=0;j<q.o.length;j++){h+="<div class='quizOpt' id='o"+j+"' onclick='checkQ("+j+")'>"+q.o[j]+"</div>";}document.getElementById('qQues').innerHTML=h;document.getElementById('qNext').classList.add('hide');}
+function checkQ(oi){if(ans) return;ans=true;var q=qData[qi];for(var k=0;k<q.o.length;k++){var el=document.getElementById('o'+k);el.style.pointerEvents='none';if(k==q.a)el.classList.add('ok');}var ch=document.getElementById('o'+oi);if(oi==q.a){sc++;alert("✅ শুদ্ধ!");}else{ch.classList.add('no');alert("❌ ভুল! শুদ্ধ: "+q.o[q.a]);}document.getElementById('qNext').classList.remove('hide');document.getElementById('qNext').innerText=qi==qData.length-1?"ৰিজাল্ট":"পৰৱৰ্তী";}
+function nextQ(){qi++;if(qi<qData.length)showQ();else{document.getElementById('qQues').classList.add('hide');document.getElementById('qNext').classList.add('hide');document.getElementById('qRes').classList.remove('hide');document.getElementById('qProg').style.width="100%";document.getElementById('qRes').innerHTML="<h2>"+sc+"/"+qData.length+"</h2><button class='btn' onclick='loadQ()'>আকৌ</button>";}}
+
+document.getElementById('dotBtn').addEventListener('click',()=>document.getElementById('dotMenu').classList.toggle('hide'));
+document.getElementById('searchBox').addEventListener('input',function(){if(this.value=="admin123"){var pw=prompt("Password?");if(pw=="1234"){document.getElementById('adminBox').classList.remove('hide');document.getElementById('homeBox').classList.add('hide');var m=JSON.parse(localStorage.getItem('pmem')||'[]');var e=JSON.parse(localStorage.getItem('pebook')||'[]');document.getElementById('pendM').innerHTML="<b>Member:</b><br>"+(m.length?m.map((x,i)=>x.utr+" <button onclick='approveM("+i+")'>OK</button>").join("<br>"):"নাই");document.getElementById('pendE').innerHTML="<b>Ebook:</b><br>"+(e.length?e.map((x,i)=>x.title+" ₹"+x.price+" <button onclick='approveE("+i+")'>OK</button>").join("<br>"):"নাই");document.getElementById('allPosts').innerHTML=POSTS.map((p,i)=>p.t+" ₹"+(p.p||0)+" <button onclick='delPost("+i+")'>Del</button>").join("<br>");}this.value="";}});
+function approveM(i){var m=JSON.parse(localStorage.getItem('pmem')||'[]');m.splice(i,1);localStorage.setItem('pmem',JSON.stringify(m));alert("OK");}
+function approveE(i){var e=JSON.parse(localStorage.getItem('pebook')||'[]');var x=e[i];var b=JSON.parse(localStorage.getItem('jaapi_bought')||'[]');b.push(x.title);localStorage.setItem('jaapi_bought',JSON.stringify(b));e.splice(i,1);localStorage.setItem('pebook',JSON.stringify(e));alert("Approved ₹"+x.price);}
+function delPost(i){POSTS.splice(i,1);save();draw();}
+</script>
+</body>
+</html>
